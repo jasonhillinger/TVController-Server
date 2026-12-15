@@ -1,0 +1,114 @@
+import os
+
+from fastapi import Body, FastAPI, HTTPException
+from dotenv import load_dotenv
+
+import FileFinder
+import MoviePlayer
+import OSController
+import SettingsController
+
+load_dotenv()
+
+MOVIE_DIRECTORY = os.getenv("DIRECTORY_MOVIES")
+TV_DIRECTORY = os.getenv("DIRECTORY_TVSHOWS")
+if not MOVIE_DIRECTORY or not TV_DIRECTORY:
+    raise RuntimeError("DIRECTORY_MOVIES and DIRECTORY_TVSHOWS must be set in .env")
+
+app = FastAPI()
+
+# Call using video-selector-api
+
+@app.post("/movies/{name}")
+def play_movie(name: str):
+    finder = FileFinder.FileFinder(MOVIE_DIRECTORY)
+    try:
+        movie_path = finder.find_movie(name)
+    except HTTPException as e:
+        raise e
+
+    print(f"File path found: {movie_path}")
+
+    player = MoviePlayer.MoviePlayer(movie_path)
+    if not player.is_supported_file():
+        raise HTTPException(
+            status_code=400,
+            detail=f"The file '{movie_path}' is not a supported movie format.",
+        )
+
+    player.play_movie()
+
+    return {"message": f"Playing {movie_path}."}
+
+@app.post("/tv/{name}/{season}/{episode}")
+def play_tv_show(name: str, season: int, episode: int):
+    finder = FileFinder.FileFinder(TV_DIRECTORY)
+    try:
+        show_path = finder.find_tv_show(name, season, episode)
+    except HTTPException as e:
+        raise e
+
+    print(f"File path found: {show_path}")
+
+    print(show_path)
+    player = MoviePlayer.MoviePlayer(show_path)
+
+    player.play_movie()
+
+    return {"message": f"Playing {show_path}."}
+
+@app.get("/list/{type}")
+def list_items(type: str):
+    if type.lower() not in ["movies", "tv"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid type '{type}'. Must be 'movies' or 'tv'.",
+        )
+
+    directory = MOVIE_DIRECTORY if type.lower() == "movies" else TV_DIRECTORY
+    finder = FileFinder.FileFinder(directory)
+
+    items = finder.list_items()
+
+    return {"items": items}
+
+@app.get("/tv/seasons/{name}")
+def list_seasons(name: str):
+    finder = FileFinder.FileFinder(TV_DIRECTORY)
+    seasons = finder.list_seasons(name)
+    return {"seasons": seasons}
+
+@app.get("/tv/seasons/{show_name}/{season}")
+def list_show_for_season(show_name: str, season: int):
+    print(f"Listing episodes for show '{show_name}', season {season}")
+    finder = FileFinder.FileFinder(TV_DIRECTORY)
+    found_episodes = finder.list_show_for_season(show_name, season)
+    episodes = [
+        episode
+        for episode in found_episodes
+        if not episode.lower().endswith((".srt", ".vtt"))
+        if MoviePlayer.MoviePlayer(episode).is_supported_file()
+    ]
+    print(episodes)
+    return {"episodes": episodes}
+
+@app.post("/screen") 
+def set_preferred_screen(screen_number: int = Body(..., embed=True)):
+    settings_controller = SettingsController.SettingsController()
+    settings_controller.update_setting(["screen_number"], screen_number)
+
+    return {"message": f"Preferred screen set to {screen_number}."}
+
+@app.post("/shutdown")
+def shutdown():
+    os_controller = OSController.OSController()
+    os_controller.shutdown(1)
+
+    return {"message": f"Shutdown scheduled for 1 minute."}
+
+@app.get("/audio")
+def switch_audio_device():
+    os_controller = OSController.OSController()
+    os_controller.use_next_audio_device()
+
+    return {"message": "Switched to the next audio device."}
