@@ -6,13 +6,17 @@ from unittest.mock import patch
 
 from VideoPlayers.VideoPlayerFactory import create_video_player
 from VideoPlayers.VLCPlayer import VLCPlayer
-from VideoPlayers.WindowsMediaPlayer import WindowsMediaPlayer
+from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
 
 class VideoPlayerFactoryTests(unittest.TestCase):
     def test_incomplete_player_cannot_be_instantiated(self):
+        class IncompletePlayer(VideoPlayerInterface):
+            def __init__(self, path: str) -> None:
+                self.path = path
+
         with self.assertRaisesRegex(TypeError, "abstract"):
-            type.__call__(WindowsMediaPlayer, "sample.mp4")
+            type.__call__(IncompletePlayer, "sample.mp4")
 
     def test_reads_player_from_dotenv_when_not_in_process_environment(self):
         with tempfile.TemporaryDirectory() as directory:
