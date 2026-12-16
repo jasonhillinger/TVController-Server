@@ -4,7 +4,7 @@ from unicodedata import name
 
 from fastapi import HTTPException
 
-from MoviePlayer import MoviePlayer
+from VideoPlayers.VideoPlayerFactory import create_video_player
 
 
 class FileFinder:
@@ -22,7 +22,7 @@ class FileFinder:
     def get_video_file_from_directory(self, name: str):
         pass
 
-    def find_movie(self, name: str):
+    def find_movie(self, name: str) -> str:
         listing = self._get_files_in_directory(self.directory)
         result = subprocess.run(
             ["grep", "-iF", "--", name],
@@ -32,7 +32,10 @@ class FileFinder:
         )
 
         if result.returncode == 1:
-            return None
+            raise HTTPException(
+                status_code=404,
+                detail=f"No movies found with the name '{name}' (or similar).",
+            )
         if result.returncode != 0:
             raise subprocess.CalledProcessError(
                 result.returncode, result.args, stderr=result.stderr
@@ -62,7 +65,7 @@ class FileFinder:
             if file_path.lower().endswith((".srt", ".vtt")):
                 continue  # Skip subtitle files
 
-            if MoviePlayer(file_path).is_supported_file():
+            if create_video_player(file_path).is_supported_file():
                 return file_path
 
         raise HTTPException(
@@ -139,7 +142,7 @@ class FileFinder:
                 detail=f"No episode {episode} found for '{name}' with season {season}.",
             )
 
-        if not MoviePlayer(episode_directory).is_supported_file():
+        if not create_video_player(episode_directory).is_supported_file():
             raise HTTPException(
                 status_code=400,
                 detail=f"The file '{episode_directory}' is not a supported movie format.",

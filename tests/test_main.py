@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 import main
 from SettingsController import SettingsController
+from VideoPlayers.VLCPlayer import VLCPlayer
 
 
 class MainEndpointTests(unittest.TestCase):
@@ -32,14 +34,18 @@ class MainEndpointTests(unittest.TestCase):
         self.previous_tv_directory = main.TV_DIRECTORY
         main.MOVIE_DIRECTORY = str(self.movies_directory)
         main.TV_DIRECTORY = str(self.tv_directory)
+        self.video_player_environment = patch.dict(
+            os.environ, {"VIDEO_PLAYER": "vlc"}
+        )
+        self.video_player_environment.start()
 
         self.supported_formats_patch = patch.object(
-            main.MoviePlayer.MoviePlayer,
+            VLCPlayer,
             "is_supported_file",
             lambda player: Path(player.path).suffix.lower() in {".mp4", ".mkv"},
         )
         self.play_movie_patch = patch.object(
-            main.MoviePlayer.MoviePlayer, "play_movie"
+            VLCPlayer, "play_movie"
         )
         self.shutdown_patch = patch.object(
             main.OSController.OSController, "shutdown"
@@ -56,6 +62,7 @@ class MainEndpointTests(unittest.TestCase):
 
     def tearDown(self):
         self.client.close()
+        self.video_player_environment.stop()
         self.switch_audio_patch.stop()
         self.shutdown_patch.stop()
         self.play_movie_patch.stop()

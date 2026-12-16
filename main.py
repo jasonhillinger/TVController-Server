@@ -4,9 +4,9 @@ from fastapi import Body, FastAPI, HTTPException
 from dotenv import load_dotenv
 
 import FileFinder
-import MoviePlayer
 import OSController
 import SettingsController
+from VideoPlayers.VideoPlayerFactory import create_video_player
 
 load_dotenv()
 
@@ -29,7 +29,7 @@ def play_movie(name: str):
 
     print(f"File path found: {movie_path}")
 
-    player = MoviePlayer.MoviePlayer(movie_path)
+    player = create_video_player(movie_path)
     if not player.is_supported_file():
         raise HTTPException(
             status_code=400,
@@ -51,7 +51,7 @@ def play_tv_show(name: str, season: int, episode: int):
     print(f"File path found: {show_path}")
 
     print(show_path)
-    player = MoviePlayer.MoviePlayer(show_path)
+    player = create_video_player(show_path)
 
     player.play_movie()
 
@@ -87,7 +87,7 @@ def list_show_for_season(show_name: str, season: int):
         episode
         for episode in found_episodes
         if not episode.lower().endswith((".srt", ".vtt"))
-        if MoviePlayer.MoviePlayer(episode).is_supported_file()
+        if create_video_player(episode).is_supported_file()
     ]
     print(episodes)
     return {"episodes": episodes}
