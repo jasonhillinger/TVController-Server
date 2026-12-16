@@ -112,3 +112,24 @@ def switch_audio_device():
     os_controller.use_next_audio_device()
 
     return {"message": "Switched to the next audio device."}
+
+@app.post("/audio/increase-volume")
+def increase_volume():
+    os_controller = OSController.OSController()
+    os_controller.increase_volume()
+
+    return {"message": f"Increased volume."}
+
+@app.post("/audio/decrease-volume")
+def decrease_volume():
+    os_controller = OSController.OSController()
+    os_controller.decrease_volume()
+
+    return {"message": f"Decreased volume."}
+
+@app.post("/audio/mute-volume")
+def mute_volume():
+    os_controller = OSController.OSController()
+    os_controller.mute_volume()
+
+    return {"message": f"Muted volume."}
