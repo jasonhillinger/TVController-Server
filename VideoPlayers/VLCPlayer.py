@@ -1,10 +1,11 @@
 import subprocess
 
 import SettingsController
+from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
 
-class MoviePlayer:
-    def __init__(self, path):
+class VLCPlayer(VideoPlayerInterface):
+    def __init__(self, path: str) -> None:
         self.path = path
 
     @staticmethod

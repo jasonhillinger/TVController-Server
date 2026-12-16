@@ -26,15 +26,17 @@ python -m pip install -r requirements.txt
 ```
 
 Create a `.env` file in the project directory with paths to your media
-directories:
+directories and the media player to use:
 
 ```dotenv
 DIRECTORY_MOVIES=/path/to/Movies
 DIRECTORY_TVSHOWS=/path/to/TVshows
+VIDEO_PLAYER=vlc
 ```
 
 Keep `.env` local; it is excluded from Git. Both directory settings are required
-when the application starts.
+when the application starts. `VIDEO_PLAYER` selects the backend; currently,
+`vlc` is supported.
 
 The library is expected to use a structure similar to:
 
