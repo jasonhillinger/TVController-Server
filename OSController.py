@@ -1,7 +1,7 @@
 import re
 import subprocess
 from AudioDevice import AudioDevice
-from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
+# from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
 
 class OSController:
