@@ -4,7 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from VideoPlayers.VideoPlayerFactory import create_video_player
+from VideoPlayers.VideoPlayerFactory import (
+    create_video_player,
+    get_video_player_process_name,
+)
 from VideoPlayers.VLCPlayer import VLCPlayer
 from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
@@ -30,6 +33,10 @@ class VideoPlayerFactoryTests(unittest.TestCase):
 
         self.assertIsInstance(player, VLCPlayer)
         self.assertEqual(player.path, "sample.mp4")
+
+    def test_gets_process_name_without_creating_a_player_instance(self):
+        with patch.dict(os.environ, {"VIDEO_PLAYER": "vlc"}):
+            self.assertEqual(get_video_player_process_name(), "vlc")
 
     def test_rejects_unsupported_player(self):
         with patch.dict(os.environ, {"VIDEO_PLAYER": "mpv"}):

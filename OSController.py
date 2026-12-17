@@ -1,5 +1,6 @@
 import subprocess
 from AudioDevice import AudioDevice
+from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
 
 class OSController:
@@ -41,3 +42,10 @@ class OSController:
                 return
 
         self.use_audio_device_by_name(audio_devices[0].name)
+
+    def kill_video_player(self, video_player: VideoPlayerInterface) -> None:
+        video_player_process_name = video_player.get_process_name()
+        self.kill_process_by_name(video_player_process_name)
+
+    def kill_process_by_name(self, process_name: str) -> None:
+            subprocess.run(["pkill", "-9", process_name], check=True)

@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
+from typing import ClassVar
 
 
 class VideoPlayerInterface(ABC):
     path: str
+    PROCESS_NAME: ClassVar[str]
 
     @abstractmethod
     def __init__(self, path: str) -> None: ...
@@ -16,3 +18,7 @@ class VideoPlayerInterface(ABC):
 
     @abstractmethod
     def play_movie(self) -> None: ...
+
+    @classmethod
+    @abstractmethod
+    def get_process_name(cls) -> str: ...

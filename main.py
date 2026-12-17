@@ -6,7 +6,10 @@ from dotenv import load_dotenv
 import FileFinder
 import OSController
 import SettingsController
-from VideoPlayers.VideoPlayerFactory import create_video_player
+from VideoPlayers.VideoPlayerFactory import (
+    create_video_player,
+    get_video_player_process_name,
+)
 
 load_dotenv()
 
@@ -112,3 +115,18 @@ def switch_audio_device():
     os_controller.use_next_audio_device()
 
     return {"message": "Switched to the next audio device."}
+
+@app.post("/kill-video-player")
+def kill_video_player():
+    process_name = get_video_player_process_name()
+    os_controller = OSController.OSController()
+
+    try:
+        os_controller.kill_process_by_name(process_name)
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to kill process '{process_name}': Is it running?",
+        )
+
+    return {"message": f"Process '{process_name}' has been terminated."}
