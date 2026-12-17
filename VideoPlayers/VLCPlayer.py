@@ -2,9 +2,12 @@ import subprocess
 
 import SettingsController
 from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
+import OSController
 
 
 class VLCPlayer(VideoPlayerInterface):
+    PROCESS_NAME = "vlc"
+
     def __init__(self, path: str) -> None:
         self.path = path
 
@@ -19,6 +22,10 @@ class VLCPlayer(VideoPlayerInterface):
 
         return listing.stdout
 
+    @classmethod
+    def get_process_name(cls) -> str:
+        return cls.PROCESS_NAME
+
     def is_supported_file(self) -> bool:
         extension = self.path.split('.')[-1].lower()
         return extension in self.get_supported_formats()
@@ -27,13 +34,9 @@ class VLCPlayer(VideoPlayerInterface):
         # Logic to play the movie
         settings = SettingsController.SettingsController().config
         screen_number = settings.get("screen_number", 3)
+        os_controller = OSController.OSController()
         try:
-            subprocess.run(
-                ["pkill", "-9", "vlc"],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
+            os_controller.kill_process_by_name(self.PROCESS_NAME)
         except subprocess.CalledProcessError as e:
             print(f"Could not kill VLC: {e.stderr}\n It is possible that VLC was not running, which is fine.")
 
