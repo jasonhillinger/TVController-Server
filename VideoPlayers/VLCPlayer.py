@@ -30,7 +30,7 @@ class VLCPlayer(VideoPlayerInterface):
         extension = self.path.split('.')[-1].lower()
         return extension in self.get_supported_formats()
 
-    def play_movie(self) -> None:
+    def launch_video(self) -> None:
         # Logic to play the movie
         settings = SettingsController.SettingsController().config
         screen_number = settings.get("screen_number", 3)

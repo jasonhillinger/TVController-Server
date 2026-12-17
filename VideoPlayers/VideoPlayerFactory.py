@@ -32,9 +32,9 @@ def _get_video_player_type() -> type[VideoPlayerInterface]:
     return player_type
 
 
+def get_video_player_type() -> type[VideoPlayerInterface]:
+    return _get_video_player_type()
+
+
 def create_video_player(path: str) -> VideoPlayerInterface:
-    return _get_video_player_type()(path)
-
-
-def get_video_player_process_name() -> str:
-    return _get_video_player_type().get_process_name()
+    return get_video_player_type()(path)

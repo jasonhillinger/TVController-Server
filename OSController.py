@@ -1,7 +1,7 @@
 import re
 import subprocess
 from AudioDevice import AudioDevice
-# from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
+from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
 
 
 class OSController:
@@ -67,10 +67,21 @@ class OSController:
         
         volume = int(volume_percent.group(1))
         return volume
-    
-    # def kill_video_player(self, video_player: VideoPlayerInterface) -> None:
-    #     video_player_process_name = video_player.get_process_name()
-    #     self.kill_process_by_name(video_player_process_name)
+
+    def play_video(self, video_player: type[VideoPlayerInterface]) -> None:
+        subprocess.run(
+            ["playerctl", "-p", video_player.get_process_name(), "play"],
+            check=True,
+        )
+
+    def pause_video(self, video_player: type[VideoPlayerInterface]) -> None:
+        subprocess.run(
+            ["playerctl", "-p", video_player.get_process_name(), "pause"],
+            check=True,
+        )
+
+    def kill_video_player(self, video_player: type[VideoPlayerInterface]) -> None:
+        self.kill_process_by_name(video_player.get_process_name())
 
     def kill_process_by_name(self, process_name: str) -> None:
-            subprocess.run(["pkill", "-9", process_name], check=True)
+        subprocess.run(["pkill", "-9", process_name], check=True)
