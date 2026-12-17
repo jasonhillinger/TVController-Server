@@ -67,9 +67,10 @@ class OSController:
         
         volume = int(volume_percent.group(1))
         return volume
-    def kill_video_player(self, video_player: VideoPlayerInterface) -> None:
-        video_player_process_name = video_player.get_process_name()
-        self.kill_process_by_name(video_player_process_name)
+    
+    # def kill_video_player(self, video_player: VideoPlayerInterface) -> None:
+    #     video_player_process_name = video_player.get_process_name()
+    #     self.kill_process_by_name(video_player_process_name)
 
     def kill_process_by_name(self, process_name: str) -> None:
             subprocess.run(["pkill", "-9", process_name], check=True)
