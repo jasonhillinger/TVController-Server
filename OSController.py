@@ -1,3 +1,4 @@
+import re
 import subprocess
 from AudioDevice import AudioDevice
 
@@ -41,3 +42,27 @@ class OSController:
                 return
 
         self.use_audio_device_by_name(audio_devices[0].name)
+
+    def increase_volume(self) -> None:
+        # Left as a var so it can be easily adjusted in the future if needed
+        increment = 5
+        subprocess.run(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"+{increment}%"], check=True)
+
+    def decrease_volume(self) -> None:
+        # Left as a var so it can be easily adjusted in the future if needed
+        decrement = 5
+        subprocess.run(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"-{decrement}%"], check=True)
+
+    def mute_volume(self) -> None:
+        subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"], check=True)
+
+    def get_current_volume(self) -> int:
+        output = subprocess.check_output(
+            ["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True
+        )
+        volume_percent = re.search(r"(\d+)%", output)
+        if not volume_percent:
+            raise ValueError("Could not parse volume from output: " + output)
+        
+        volume = int(volume_percent.group(1))
+        return volume
