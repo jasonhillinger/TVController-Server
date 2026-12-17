@@ -12,7 +12,7 @@ _PLAYER_TYPES: dict[str, type[VideoPlayerInterface]] = {
 }
 
 
-def _get_video_player_type() -> type[VideoPlayerInterface]:
+def get_video_player_type() -> type[VideoPlayerInterface]:
     player_name = os.getenv("VIDEO_PLAYER", "").strip()
     if not player_name:
         player_name = dotenv_values(_ENV_FILE).get("VIDEO_PLAYER") or ""
@@ -30,11 +30,6 @@ def _get_video_player_type() -> type[VideoPlayerInterface]:
         ) from None
 
     return player_type
-
-
-def get_video_player_type() -> type[VideoPlayerInterface]:
-    return _get_video_player_type()
-
 
 def create_video_player(path: str) -> VideoPlayerInterface:
     return get_video_player_type()(path)

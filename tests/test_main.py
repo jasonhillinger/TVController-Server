@@ -200,8 +200,8 @@ class MainEndpointTests(unittest.TestCase):
         self.assertEqual(
             run_mock.call_args_list,
             [
-                call(["playerctl", "-p", "vlc", "play"], check=True),
-                call(["playerctl", "-p", "vlc", "pause"], check=True),
+                call(["playerctl", "-p", "vlc", "play-pause"], check=True),
+                call(["playerctl", "-p", "vlc", "play-pause"], check=True),
             ],
         )
 
