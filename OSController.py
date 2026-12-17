@@ -1,3 +1,4 @@
+import re
 import subprocess
 from AudioDevice import AudioDevice
 
@@ -54,3 +55,14 @@ class OSController:
 
     def mute_volume(self) -> None:
         subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"], check=True)
+
+    def get_current_volume(self) -> int:
+        output = subprocess.check_output(
+            ["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True
+        )
+        volume_percent = re.search(r"(\d+)%", output)
+        if not volume_percent:
+            raise ValueError("Could not parse volume from output: " + output)
+        
+        volume = int(volume_percent.group(1))
+        return volume
