@@ -68,17 +68,33 @@ class OSController:
         volume = int(volume_percent.group(1))
         return volume
 
+    def _play_pause_toggle(self, video_player: type[VideoPlayerInterface]) -> None:
+        subprocess.run(["playerctl", "-p", video_player.get_process_name(), "play-pause"], check=True)
+
     def play_video(self, video_player: type[VideoPlayerInterface]) -> None:
-        subprocess.run(
-            ["playerctl", "-p", video_player.get_process_name(), "play"],
-            check=True,
-        )
+        #Linux handles play/pause toggle with the same command, so we can just call that here
+        self._play_pause_toggle(video_player)
 
     def pause_video(self, video_player: type[VideoPlayerInterface]) -> None:
-        subprocess.run(
-            ["playerctl", "-p", video_player.get_process_name(), "pause"],
+        #Linux handles play/pause toggle with the same command, so we can just call that here
+        self._play_pause_toggle(video_player)
+
+    def get_video_player_status(self, video_player: type[VideoPlayerInterface]) -> str:
+        result = subprocess.run(
+            ["playerctl", "-p", video_player.get_process_name(), "status"],
+            capture_output=True,
+            text=True,
             check=True,
         )
+        if result.returncode != 0:
+            return "CLOSED"  # If the command fails, we assume the player is stopped
+
+        status = result.stdout.strip().upper()
+        # We should never get STOPPED
+        if status not in ["PLAYING", "PAUSED"]:
+            raise ValueError(f"Unexpected status '{status}' for {video_player.get_process_name()}")
+
+        return status
 
     def kill_video_player(self, video_player: type[VideoPlayerInterface]) -> None:
         self.kill_process_by_name(video_player.get_process_name())

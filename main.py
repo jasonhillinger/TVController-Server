@@ -144,17 +144,40 @@ def get_current_volume():
 
     return {"current_volume": current_volume}
 
+@app.get("/video/status")
+def get_video_status():
+    os_controller = OSController.OSController()
+    video_player = get_video_player_type()
+    try:
+        status = os_controller.get_video_player_status(video_player)
+    except Exception as e:
+        status = "CLOSED"
+
+    return {"status": status}
+
 @app.post("/video/play")
 def play_video():
     os_controller = OSController.OSController()
-    os_controller.play_video(get_video_player_type())
+    try:
+        os_controller.play_video(get_video_player_type())
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to play video: {str(e)}",
+        ) from e
 
     return {"message": "Video playback started."}
 
 @app.post("/video/pause")
 def pause_video():
     os_controller = OSController.OSController()
-    os_controller.pause_video(get_video_player_type())
+    try:
+        os_controller.pause_video(get_video_player_type())
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to pause video: {str(e)}",
+        ) from e
 
     return {"message": "Video playback paused."}
 
