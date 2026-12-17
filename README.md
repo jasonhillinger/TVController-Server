@@ -70,6 +70,8 @@ documentation is at `http://127.0.0.1:8000/docs`.
 | --- | --- | --- |
 | `POST` | `/movies/{name}` | Find and play a matching movie. |
 | `POST` | `/tv/{name}/{season}/{episode}` | Find and play a TV episode. Season and episode are numbers, e.g. `/tv/Example.Show/1/1`. |
+| `POST` | `/video/play` | Resume the configured video player. |
+| `POST` | `/video/pause` | Pause the configured video player. |
 | `GET` | `/list/{type}` | List top-level entries in the `movies` or `tv` library. |
 | `GET` | `/tv/seasons/{name}` | List seasons for a TV show. |
 | `GET` | `/tv/seasons/{show_name}/{season}` | List supported episodes for a season; `.srt` and `.vtt` subtitle files are excluded. |

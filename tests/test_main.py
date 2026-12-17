@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from fastapi.testclient import TestClient
 
@@ -44,8 +44,8 @@ class MainEndpointTests(unittest.TestCase):
             "is_supported_file",
             lambda player: Path(player.path).suffix.lower() in {".mp4", ".mkv"},
         )
-        self.play_movie_patch = patch.object(
-            VLCPlayer, "play_movie"
+        self.launch_video_patch = patch.object(
+            VLCPlayer, "launch_video"
         )
         self.shutdown_patch = patch.object(
             main.OSController.OSController, "shutdown"
@@ -54,7 +54,7 @@ class MainEndpointTests(unittest.TestCase):
             main.OSController.OSController, "use_next_audio_device"
         )
         self.supported_formats_patch.start()
-        self.play_movie_mock = self.play_movie_patch.start()
+        self.launch_video_mock = self.launch_video_patch.start()
         self.shutdown_mock = self.shutdown_patch.start()
         self.switch_audio_mock = self.switch_audio_patch.start()
 
@@ -65,13 +65,13 @@ class MainEndpointTests(unittest.TestCase):
         self.video_player_environment.stop()
         self.switch_audio_patch.stop()
         self.shutdown_patch.stop()
-        self.play_movie_patch.stop()
+        self.launch_video_patch.stop()
         self.supported_formats_patch.stop()
         main.MOVIE_DIRECTORY = self.previous_movies_directory
         main.TV_DIRECTORY = self.previous_tv_directory
         self.temporary_directory.cleanup()
 
-    def test_play_movie_uses_supported_file_without_launching_vlc(self):
+    def test_launch_video_uses_supported_file_without_launching_vlc(self):
         response = self.client.post("/movies/The.Matrix.Resurrections")
 
         movie_path = str(
@@ -79,7 +79,7 @@ class MainEndpointTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"message": f"Playing {movie_path}."})
-        self.play_movie_mock.assert_called_once()
+        self.launch_video_mock.assert_called_once()
 
     def test_play_tv_episode_without_launching_vlc(self):
         response = self.client.post("/tv/House.Of.The.Dragon/1/1")
@@ -89,7 +89,7 @@ class MainEndpointTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"message": f"Playing {episode_path}."})
-        self.play_movie_mock.assert_called_once()
+        self.launch_video_mock.assert_called_once()
 
     def test_list_movies(self):
         response = self.client.get("/list/movies")
@@ -166,6 +166,44 @@ class MainEndpointTests(unittest.TestCase):
             {"message": "Switched to the next audio device."},
         )
         self.switch_audio_mock.assert_called_once_with()
+
+    def test_play_video_endpoint_delegates_to_os_controller(self):
+        with patch.object(
+            main.OSController.OSController, "play_video"
+        ) as play_video_mock:
+            response = self.client.post("/video/play")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(), {"message": "Video playback started."}
+        )
+        play_video_mock.assert_called_once_with(VLCPlayer)
+
+    def test_pause_video_endpoint_delegates_to_os_controller(self):
+        with patch.object(
+            main.OSController.OSController, "pause_video"
+        ) as pause_video_mock:
+            response = self.client.post("/video/pause")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(), {"message": "Video playback paused."}
+        )
+        pause_video_mock.assert_called_once_with(VLCPlayer)
+
+    def test_os_controller_uses_player_identity_for_transport_commands(self):
+        os_controller = main.OSController.OSController()
+        with patch("OSController.subprocess.run") as run_mock:
+            os_controller.play_video(VLCPlayer)
+            os_controller.pause_video(VLCPlayer)
+
+        self.assertEqual(
+            run_mock.call_args_list,
+            [
+                call(["playerctl", "-p", "vlc", "play-pause"], check=True),
+                call(["playerctl", "-p", "vlc", "play-pause"], check=True),
+            ],
+        )
 
 
 if __name__ == "__main__":

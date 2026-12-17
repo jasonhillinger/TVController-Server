@@ -8,7 +8,7 @@ import OSController
 import SettingsController
 from VideoPlayers.VideoPlayerFactory import (
     create_video_player,
-    get_video_player_process_name,
+    get_video_player_type,
 )
 
 load_dotenv()
@@ -23,7 +23,7 @@ app = FastAPI()
 # Call using video-selector-api
 
 @app.post("/movies/{name}")
-def play_movie(name: str):
+def launch_video(name: str):
     finder = FileFinder.FileFinder(MOVIE_DIRECTORY)
     try:
         movie_path = finder.find_movie(name)
@@ -39,7 +39,7 @@ def play_movie(name: str):
             detail=f"The file '{movie_path}' is not a supported movie format.",
         )
 
-    player.play_movie()
+    player.launch_video()
 
     return {"message": f"Playing {movie_path}."}
 
@@ -56,7 +56,7 @@ def play_tv_show(name: str, season: int, episode: int):
     print(show_path)
     player = create_video_player(show_path)
 
-    player.play_movie()
+    player.launch_video()
 
     return {"message": f"Playing {show_path}."}
 
@@ -144,17 +144,55 @@ def get_current_volume():
 
     return {"current_volume": current_volume}
 
+@app.get("/video/status")
+def get_video_status():
+    os_controller = OSController.OSController()
+    video_player = get_video_player_type()
+    try:
+        status = os_controller.get_video_player_status(video_player)
+    except Exception as e:
+        status = "CLOSED"
+
+    return {"status": status}
+
+@app.post("/video/play")
+def play_video():
+    os_controller = OSController.OSController()
+    try:
+        os_controller.play_video(get_video_player_type())
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to play video: {str(e)}",
+        ) from e
+
+    return {"message": "Video playback started."}
+
+@app.post("/video/pause")
+def pause_video():
+    os_controller = OSController.OSController()
+    try:
+        os_controller.pause_video(get_video_player_type())
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to pause video: {str(e)}",
+        ) from e
+
+    return {"message": "Video playback paused."}
+
 @app.post("/kill-video-player")
 def kill_video_player():
-    process_name = get_video_player_process_name()
+    video_player = get_video_player_type()
+    process_name = video_player.get_process_name()
     os_controller = OSController.OSController()
 
     try:
-        os_controller.kill_process_by_name(process_name)
+        os_controller.kill_video_player(video_player)
     except Exception as e:
         raise HTTPException(
             status_code=400,
             detail=f"Failed to kill process '{process_name}': Is it running?",
-        )
+        ) from e
 
     return {"message": f"Process '{process_name}' has been terminated."}

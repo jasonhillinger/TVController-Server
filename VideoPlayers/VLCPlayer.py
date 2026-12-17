@@ -11,10 +11,10 @@ class VLCPlayer(VideoPlayerInterface):
     def __init__(self, path: str) -> None:
         self.path = path
 
-    @staticmethod
-    def get_supported_formats() -> str:
+    @classmethod
+    def get_supported_formats(cls) -> str:
         listing = subprocess.run(
-            ["vlc", "-l"],
+            [cls.PROCESS_NAME, "-l"],
             capture_output=True,
             text=True,
             check=True,
@@ -30,7 +30,7 @@ class VLCPlayer(VideoPlayerInterface):
         extension = self.path.split('.')[-1].lower()
         return extension in self.get_supported_formats()
 
-    def play_movie(self) -> None:
+    def launch_video(self) -> None:
         # Logic to play the movie
         settings = SettingsController.SettingsController().config
         screen_number = settings.get("screen_number", 3)
@@ -42,6 +42,6 @@ class VLCPlayer(VideoPlayerInterface):
 
         try:
             # done asynchronously to avoid blocking the main thread
-            subprocess.Popen(["vlc", "--fullscreen", f"--qt-fullscreen-screennumber={screen_number}", self.path])
+            subprocess.Popen([self.PROCESS_NAME, "--fullscreen", f"--qt-fullscreen-screennumber={screen_number}", self.path])
         except subprocess.CalledProcessError as e:
             print(f"Error playing movie: {e.stderr}")
