@@ -1,5 +1,4 @@
 from pathlib import Path
-import subprocess
 from unicodedata import name
 
 from fastapi import HTTPException
@@ -12,38 +11,22 @@ class FileFinder:
         self.directory = directory
 
     def _get_files_in_directory(self, directory: str) -> str:
-        return subprocess.run(
-            ["ls", "-1", "--", directory],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
+        entries = sorted(
+            entry.name
+            for entry in Path(directory).iterdir()
+            if not entry.name.startswith(".")
+        )
+        return "".join(f"{entry}\n" for entry in entries)
 
     def get_video_file_from_directory(self, name: str):
         pass
 
     def find_movie(self, name: str) -> str:
         listing = self._get_files_in_directory(self.directory)
-        result = subprocess.run(
-            ["grep", "-iF", "--", name],
-            input=listing,
-            capture_output=True,
-            text=True,
-        )
-
-        if result.returncode == 1:
-            raise HTTPException(
-                status_code=404,
-                detail=f"No movies found with the name '{name}' (or similar).",
-            )
-        if result.returncode != 0:
-            raise subprocess.CalledProcessError(
-                result.returncode, result.args, stderr=result.stderr
-            )
-
         matches = [
             str(Path(self.directory) / filename)
-            for filename in result.stdout.splitlines()
+            for filename in listing.splitlines()
+            if name.lower() in filename.lower()
         ]
 
         if len(matches) == 0:
@@ -75,26 +58,10 @@ class FileFinder:
 
     def find_tv_show(self, name: str, season: int, episode: int):
         listing = self._get_files_in_directory(self.directory)
-        result = subprocess.run(
-            ["grep", "-iF", "--", name],
-            input=listing,
-            capture_output=True,
-            text=True,
-        )
-
-        if result.returncode == 1:
-            raise HTTPException(
-                status_code=404,
-                detail=f"No TV shows found with the name '{name}' (or similar).",
-            )
-        if result.returncode != 0:
-            raise subprocess.CalledProcessError(
-                result.returncode, result.args, stderr=result.stderr
-            )
-
         matches = [
             str(Path(self.directory) / filename)
-            for filename in result.stdout.splitlines()
+            for filename in listing.splitlines()
+            if name.lower() in filename.lower()
         ]
 
         if len(matches) == 0:
@@ -186,26 +153,10 @@ class FileFinder:
 
     def list_show_for_season(self, name: str, season: int):
         listing = self._get_files_in_directory(self.directory)
-        result = subprocess.run(
-            ["grep", "-iF", "--", name],
-            input=listing,
-            capture_output=True,
-            text=True,
-        )
-
-        if result.returncode == 1:
-            raise HTTPException(
-                status_code=404,
-                detail=f"No TV shows found with the name '{name}' (or similar).",
-            )
-        if result.returncode != 0:
-            raise subprocess.CalledProcessError(
-                result.returncode, result.args, stderr=result.stderr
-            )
-
         matches = [
             str(Path(self.directory) / filename)
-            for filename in result.stdout.splitlines()
+            for filename in listing.splitlines()
+            if name.lower() in filename.lower()
         ]
 
         if len(matches) == 0:
