@@ -18,8 +18,6 @@ class FileFinder:
         )
         return "".join(f"{entry}\n" for entry in entries)
 
-    def get_video_file_from_directory(self, name: str):
-        pass
 
     def find_movie(self, name: str) -> str:
         listing = self._get_files_in_directory(self.directory)
