@@ -5,7 +5,7 @@ from fastapi import Body, FastAPI, HTTPException
 from dotenv import load_dotenv
 
 import FileFinder
-import OSController
+from OS.OSControllerFactory import create_os_controller
 import SettingsController
 from VideoPlayers.VideoPlayerFactory import (
     create_video_player,
@@ -108,49 +108,49 @@ def set_preferred_screen(screen_number: int = Body(..., embed=True)):
 
 @app.post("/shutdown")
 def shutdown():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     os_controller.shutdown(1)
 
     return {"message": f"Shutdown scheduled for 1 minute."}
 
 @app.get("/audio")
 def switch_audio_device():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     os_controller.use_next_audio_device()
 
     return {"message": "Switched to the next audio device."}
 
 @app.post("/audio/increase-volume")
 def increase_volume():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     os_controller.increase_volume()
 
     return {"message": f"Increased volume."}
 
 @app.post("/audio/decrease-volume")
 def decrease_volume():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     os_controller.decrease_volume()
 
     return {"message": f"Decreased volume."}
 
 @app.post("/audio/mute-volume")
 def mute_volume():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     os_controller.mute_volume()
 
     return {"message": f"Muted volume."}
 
 @app.get("/audio/current-volume")
 def get_current_volume():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     current_volume = os_controller.get_current_volume()
 
     return {"current_volume": current_volume}
 
 @app.get("/video/status")
 def get_video_status():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     video_player = get_video_player_type()
     try:
         status = os_controller.get_video_player_status(video_player)
@@ -161,7 +161,7 @@ def get_video_status():
 
 @app.post("/video/play")
 def play_video():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     try:
         os_controller.play_video(get_video_player_type())
     except Exception as e:
@@ -174,7 +174,7 @@ def play_video():
 
 @app.post("/video/pause")
 def pause_video():
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
     try:
         os_controller.pause_video(get_video_player_type())
     except Exception as e:
@@ -189,7 +189,7 @@ def pause_video():
 def kill_video_player():
     video_player = get_video_player_type()
     process_name = video_player.get_process_name()
-    os_controller = OSController.OSController()
+    os_controller = create_os_controller()
 
     try:
         os_controller.kill_video_player(video_player)

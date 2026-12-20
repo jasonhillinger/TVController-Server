@@ -2,13 +2,14 @@ import re
 import subprocess
 from AudioDevice import AudioDevice
 from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
+from OS.OSControllerInterface import OSControllerInterface
 
 
-class OSController:
+class LinuxController(OSControllerInterface):
     def __init__(self):
         pass
 
-    def shutdown(self, min = 1):
+    def shutdown(self, min = 1) -> None:
         subprocess.run(["shutdown", f"{min}"], check=True)
 
     def get_audio_devices(self) -> list[AudioDevice]:

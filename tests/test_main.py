@@ -8,6 +8,7 @@ from unittest.mock import call, patch
 from fastapi.testclient import TestClient
 
 import main
+from OS.LinuxController import LinuxController
 from SettingsController import SettingsController
 from VideoPlayers.VLCPlayer import VLCPlayer
 
@@ -48,10 +49,10 @@ class MainEndpointTests(unittest.TestCase):
             VLCPlayer, "launch_video"
         )
         self.shutdown_patch = patch.object(
-            main.OSController.OSController, "shutdown"
+            LinuxController, "shutdown"
         )
         self.switch_audio_patch = patch.object(
-            main.OSController.OSController, "use_next_audio_device"
+            LinuxController, "use_next_audio_device"
         )
         self.supported_formats_patch.start()
         self.launch_video_mock = self.launch_video_patch.start()
@@ -169,7 +170,7 @@ class MainEndpointTests(unittest.TestCase):
 
     def test_play_video_endpoint_delegates_to_os_controller(self):
         with patch.object(
-            main.OSController.OSController, "play_video"
+            LinuxController, "play_video"
         ) as play_video_mock:
             response = self.client.post("/video/play")
 
@@ -181,7 +182,7 @@ class MainEndpointTests(unittest.TestCase):
 
     def test_pause_video_endpoint_delegates_to_os_controller(self):
         with patch.object(
-            main.OSController.OSController, "pause_video"
+            LinuxController, "pause_video"
         ) as pause_video_mock:
             response = self.client.post("/video/pause")
 
@@ -192,8 +193,8 @@ class MainEndpointTests(unittest.TestCase):
         pause_video_mock.assert_called_once_with(VLCPlayer)
 
     def test_os_controller_uses_player_identity_for_transport_commands(self):
-        os_controller = main.OSController.OSController()
-        with patch("OSController.subprocess.run") as run_mock:
+        os_controller = LinuxController()
+        with patch("OS.LinuxController.subprocess.run") as run_mock:
             os_controller.play_video(VLCPlayer)
             os_controller.pause_video(VLCPlayer)
 

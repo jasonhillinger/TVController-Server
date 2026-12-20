@@ -3,7 +3,7 @@ import subprocess
 
 import SettingsController
 from VideoPlayers.VideoPlayerInterface import VideoPlayerInterface
-import OSController
+from OS.OSControllerFactory import create_os_controller
 
 
 class VLCPlayer(VideoPlayerInterface):
@@ -35,7 +35,7 @@ class VLCPlayer(VideoPlayerInterface):
         # Logic to play the movie
         settings = SettingsController.SettingsController().config
         screen_number = settings.get("screen_number", 3)
-        os_controller = OSController.OSController()
+        os_controller = create_os_controller()
         try:
             os_controller.kill_process_by_name(self.PROCESS_NAME)
         except subprocess.CalledProcessError as e:
