@@ -1,13 +1,14 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import ClassVar
 
 
 class VideoPlayerInterface(ABC):
-    path: str
+    path: Path
     PROCESS_NAME: ClassVar[str]
 
     @abstractmethod
-    def __init__(self, path: str) -> None: ...
+    def __init__(self, path: Path) -> None: ...
 
     @classmethod
     @abstractmethod

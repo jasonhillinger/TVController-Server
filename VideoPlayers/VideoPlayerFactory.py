@@ -31,5 +31,5 @@ def get_video_player_type() -> type[VideoPlayerInterface]:
 
     return player_type
 
-def create_video_player(path: str) -> VideoPlayerInterface:
+def create_video_player(path: Path) -> VideoPlayerInterface:
     return get_video_player_type()(path)

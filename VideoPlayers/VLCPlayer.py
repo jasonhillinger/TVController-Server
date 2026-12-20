@@ -1,3 +1,4 @@
+from pathlib import Path
 import subprocess
 
 import SettingsController
@@ -8,7 +9,7 @@ import OSController
 class VLCPlayer(VideoPlayerInterface):
     PROCESS_NAME = "vlc"
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: Path) -> None:
         self.path = path
 
     @classmethod
@@ -27,7 +28,7 @@ class VLCPlayer(VideoPlayerInterface):
         return cls.PROCESS_NAME
 
     def is_supported_file(self) -> bool:
-        extension = self.path.split('.')[-1].lower()
+        extension = self.path.suffix.lstrip('.').lower()
         return extension in self.get_supported_formats()
 
     def launch_video(self) -> None:
