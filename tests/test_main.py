@@ -32,8 +32,8 @@ class MainEndpointTests(unittest.TestCase):
 
         self.previous_movies_directory = main.MOVIE_DIRECTORY
         self.previous_tv_directory = main.TV_DIRECTORY
-        main.MOVIE_DIRECTORY = str(self.movies_directory)
-        main.TV_DIRECTORY = str(self.tv_directory)
+        main.MOVIE_DIRECTORY = self.movies_directory
+        main.TV_DIRECTORY = self.tv_directory
         self.video_player_environment = patch.dict(
             os.environ, {"VIDEO_PLAYER": "vlc"}
         )

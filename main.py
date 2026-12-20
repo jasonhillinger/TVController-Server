@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
 from dotenv import load_dotenv
@@ -13,10 +14,13 @@ from VideoPlayers.VideoPlayerFactory import (
 
 load_dotenv()
 
-MOVIE_DIRECTORY = os.getenv("DIRECTORY_MOVIES")
-TV_DIRECTORY = os.getenv("DIRECTORY_TVSHOWS")
-if not MOVIE_DIRECTORY or not TV_DIRECTORY:
+MOVIE_DIRECTORY_ENV = os.getenv("DIRECTORY_MOVIES")
+TV_DIRECTORY_ENV = os.getenv("DIRECTORY_TVSHOWS")
+if not MOVIE_DIRECTORY_ENV or not TV_DIRECTORY_ENV:
     raise RuntimeError("DIRECTORY_MOVIES and DIRECTORY_TVSHOWS must be set in .env")
+
+MOVIE_DIRECTORY = Path(MOVIE_DIRECTORY_ENV)
+TV_DIRECTORY = Path(TV_DIRECTORY_ENV)
 
 app = FastAPI()
 
@@ -90,7 +94,7 @@ def list_show_for_season(show_name: str, season: int):
         episode
         for episode in found_episodes
         if not episode.lower().endswith((".srt", ".vtt"))
-        if create_video_player(episode).is_supported_file()
+        if create_video_player(Path(episode)).is_supported_file()
     ]
     print(episodes)
     return {"episodes": episodes}
