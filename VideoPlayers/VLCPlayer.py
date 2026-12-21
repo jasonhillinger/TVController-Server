@@ -46,3 +46,17 @@ class VLCPlayer(VideoPlayerInterface):
             subprocess.Popen([self.PROCESS_NAME, "--fullscreen", f"--qt-fullscreen-screennumber={screen_number}", self.path])
         except subprocess.CalledProcessError as e:
             print(f"Error playing movie: {e.stderr}")
+
+    def skip_forward(self, video_player: type[VideoPlayerInterface], seconds: int) -> None:
+        os_controller = create_os_controller()
+        try:
+            os_controller.skip_forward_video(video_player, seconds)
+        except subprocess.CalledProcessError as e:
+            print(f"Error skipping forward: {e.stderr}")
+
+    def skip_backward(self, video_player: type[VideoPlayerInterface], seconds: int) -> None:
+        os_controller = create_os_controller()
+        try:
+            os_controller.skip_backward_video(video_player, seconds)
+        except subprocess.CalledProcessError as e:
+            print(f"Error skipping backward: {e.stderr}")

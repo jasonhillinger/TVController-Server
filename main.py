@@ -200,3 +200,33 @@ def kill_video_player():
         ) from e
 
     return {"message": f"Process '{process_name}' has been terminated."}
+
+@app.post("/video/skip-forward")
+def skip_forward(seconds: int = Body(10, embed=True, strict=True)):
+    os_controller = create_os_controller()
+    video_player = get_video_player_type()
+
+    try:
+        os_controller.skip_forward_video(video_player, seconds)
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to skip forward: {str(e)}",
+        ) from e
+
+    return {"message": f"Skipped forward {seconds} seconds."}
+
+@app.post("/video/skip-backward")
+def skip_backward(seconds: int = Body(10, embed=True, strict=True)):
+    os_controller = create_os_controller()
+    video_player = get_video_player_type()
+
+    try:
+        os_controller.skip_backward_video(video_player, seconds)
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Failed to skip backward: {str(e)}",
+        ) from e
+
+    return {"message": f"Skipped backward {seconds} seconds."}

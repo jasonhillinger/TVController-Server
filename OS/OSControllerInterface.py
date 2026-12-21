@@ -42,3 +42,9 @@ class OSControllerInterface(ABC):
 
     @abstractmethod
     def kill_process_by_name(self, process_name: str) -> None: ...
+
+    @abstractmethod
+    def skip_forward_video(self, video_player: type[VideoPlayerInterface], seconds: int) -> None: ...
+
+    @abstractmethod
+    def skip_backward_video(self, video_player: type[VideoPlayerInterface], seconds: int) -> None: ...

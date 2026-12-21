@@ -23,3 +23,9 @@ class VideoPlayerInterface(ABC):
     @classmethod
     @abstractmethod
     def get_process_name(cls) -> str: ...
+
+    @abstractmethod
+    def skip_forward(self, video_player: type[VideoPlayerInterface], seconds: int) -> None: ...
+
+    @abstractmethod
+    def skip_backward(self, video_player: type[VideoPlayerInterface], seconds: int) -> None: ...

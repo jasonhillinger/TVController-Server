@@ -192,6 +192,58 @@ class MainEndpointTests(unittest.TestCase):
         )
         pause_video_mock.assert_called_once_with(VLCPlayer)
 
+    def test_skip_forward_endpoint_defaults_to_10_seconds(self):
+        with patch.object(
+            LinuxController, "skip_forward_video"
+        ) as skip_forward_mock:
+            response = self.client.post("/video/skip-forward")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"message": "Skipped forward 10 seconds."},
+        )
+        skip_forward_mock.assert_called_once_with(VLCPlayer, 10)
+
+    def test_skip_backward_endpoint_defaults_to_10_seconds(self):
+        with patch.object(
+            LinuxController, "skip_backward_video"
+        ) as skip_backward_mock:
+            response = self.client.post("/video/skip-backward")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"message": "Skipped backward 10 seconds."},
+        )
+        skip_backward_mock.assert_called_once_with(VLCPlayer, 10)
+
+    def test_skip_forward_endpoint_accepts_custom_seconds(self):
+        with patch.object(
+            LinuxController, "skip_forward_video"
+        ) as skip_forward_mock:
+            response = self.client.post(
+                "/video/skip-forward",
+                json={"seconds": 30},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"message": "Skipped forward 30 seconds."},
+        )
+        skip_forward_mock.assert_called_once_with(VLCPlayer, 30)
+
+    def test_skip_endpoints_reject_non_integer_seconds(self):
+        for endpoint in ("/video/skip-forward", "/video/skip-backward"):
+            with self.subTest(endpoint=endpoint):
+                response = self.client.post(
+                    endpoint,
+                    json={"seconds": "15"},
+                )
+
+                self.assertEqual(response.status_code, 422)
+
     def test_os_controller_uses_player_identity_for_transport_commands(self):
         os_controller = LinuxController()
         with patch("OS.LinuxController.subprocess.run") as run_mock:

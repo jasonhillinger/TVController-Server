@@ -111,3 +111,9 @@ class LinuxController(OSControllerInterface):
 
     def kill_process_by_name(self, process_name: str) -> None:
         subprocess.run(["pkill", "-9", process_name], check=True)
+
+    def skip_forward_video(self, video_player: type[VideoPlayerInterface], seconds: int) -> None:
+        subprocess.run(["playerctl", f"--player={video_player.get_process_name()}", "position", f"{seconds}+"], check=True)
+
+    def skip_backward_video(self, video_player: type[VideoPlayerInterface], seconds: int) -> None:
+        subprocess.run(["playerctl", f"--player={video_player.get_process_name()}", "position", f"{seconds}-"], check=True)
