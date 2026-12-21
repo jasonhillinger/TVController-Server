@@ -23,7 +23,16 @@ class LinuxController(OSControllerInterface):
         for line in result.stdout.splitlines():
             if not line:
                 continue
-            device = AudioDevice.from_pactl_line(line)
+
+            number, name, module_name, info, status = line.split("\t")
+            device = AudioDevice(
+                number=int(number), 
+                name=name, 
+                module_name=module_name, 
+                info=info, 
+                status=status
+            )
+
             if device.is_valid():
                 audio_devices.append(device)
         return audio_devices
