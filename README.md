@@ -61,6 +61,9 @@ Start the API from the project directory:
 uvicorn main:app --reload
 ```
 
+Endpoints are grouped into routers in `routers/` by feature; `main.py` registers
+those routers with the FastAPI application.
+
 The API is available at `http://127.0.0.1:8000`. FastAPI's interactive API
 documentation is at `http://127.0.0.1:8000/docs`.
 

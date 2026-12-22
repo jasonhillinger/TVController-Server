@@ -8,10 +8,12 @@ from unittest.mock import call, patch
 
 from fastapi.testclient import TestClient
 
+import config
 import main
 from OS.LinuxController import LinuxController
 from SettingsController import SettingsController
 from VideoPlayers.VLCPlayer import VLCPlayer
+from routers import system as system_routes
 
 
 class MainEndpointTests(unittest.TestCase):
@@ -32,10 +34,10 @@ class MainEndpointTests(unittest.TestCase):
         (self.season_directory / "House Of The Dragon S01E01.mp4").touch()
         (self.season_directory / "House Of The Dragon S01E01.srt").touch()
 
-        self.previous_movies_directory = main.MOVIE_DIRECTORY
-        self.previous_tv_directory = main.TV_DIRECTORY
-        main.MOVIE_DIRECTORY = self.movies_directory
-        main.TV_DIRECTORY = self.tv_directory
+        self.previous_movies_directory = config.MOVIE_DIRECTORY
+        self.previous_tv_directory = config.TV_DIRECTORY
+        config.MOVIE_DIRECTORY = self.movies_directory
+        config.TV_DIRECTORY = self.tv_directory
         self.video_player_environment = patch.dict(
             os.environ, {"VIDEO_PLAYER": "vlc"}
         )
@@ -69,8 +71,8 @@ class MainEndpointTests(unittest.TestCase):
         self.shutdown_patch.stop()
         self.launch_video_patch.stop()
         self.supported_formats_patch.stop()
-        main.MOVIE_DIRECTORY = self.previous_movies_directory
-        main.TV_DIRECTORY = self.previous_tv_directory
+        config.MOVIE_DIRECTORY = self.previous_movies_directory
+        config.TV_DIRECTORY = self.previous_tv_directory
         self.temporary_directory.cleanup()
 
     def test_launch_video_uses_supported_file_without_launching_vlc(self):
@@ -135,7 +137,7 @@ class MainEndpointTests(unittest.TestCase):
         settings_controller = SettingsController(str(settings_file))
 
         with patch.object(
-            main.SettingsController,
+            system_routes.SettingsController,
             "SettingsController",
             return_value=settings_controller,
         ):
