@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -193,9 +194,14 @@ class MainEndpointTests(unittest.TestCase):
         pause_video_mock.assert_called_once_with(VLCPlayer)
 
     def test_skip_forward_endpoint_defaults_to_10_seconds(self):
-        with patch.object(
-            LinuxController, "skip_forward_video"
-        ) as skip_forward_mock:
+        with (
+            patch.object(
+                LinuxController,
+                "get_video_player_status",
+                return_value="PLAYING",
+            ),
+            patch.object(LinuxController, "skip_forward_video") as skip_forward_mock,
+        ):
             response = self.client.post("/video/skip-forward")
 
         self.assertEqual(response.status_code, 200)
@@ -206,9 +212,14 @@ class MainEndpointTests(unittest.TestCase):
         skip_forward_mock.assert_called_once_with(VLCPlayer, 10)
 
     def test_skip_backward_endpoint_defaults_to_10_seconds(self):
-        with patch.object(
-            LinuxController, "skip_backward_video"
-        ) as skip_backward_mock:
+        with (
+            patch.object(
+                LinuxController,
+                "get_video_player_status",
+                return_value="PLAYING",
+            ),
+            patch.object(LinuxController, "skip_backward_video") as skip_backward_mock,
+        ):
             response = self.client.post("/video/skip-backward")
 
         self.assertEqual(response.status_code, 200)
@@ -219,9 +230,14 @@ class MainEndpointTests(unittest.TestCase):
         skip_backward_mock.assert_called_once_with(VLCPlayer, 10)
 
     def test_skip_forward_endpoint_accepts_custom_seconds(self):
-        with patch.object(
-            LinuxController, "skip_forward_video"
-        ) as skip_forward_mock:
+        with (
+            patch.object(
+                LinuxController,
+                "get_video_player_status",
+                return_value="PAUSED",
+            ),
+            patch.object(LinuxController, "skip_forward_video") as skip_forward_mock,
+        ):
             response = self.client.post(
                 "/video/skip-forward",
                 json={"seconds": 30},
@@ -233,6 +249,53 @@ class MainEndpointTests(unittest.TestCase):
             {"message": "Skipped forward 30 seconds."},
         )
         skip_forward_mock.assert_called_once_with(VLCPlayer, 30)
+
+    def test_skip_endpoints_reject_stopped_player(self):
+        routes = (
+            ("/video/skip-forward", "Cannot skip forward: Video player is not running."),
+            ("/video/skip-backward", "Cannot skip backward: Video player is not running."),
+        )
+        for endpoint, expected_detail in routes:
+            with self.subTest(endpoint=endpoint):
+                with (
+                    patch.object(
+                        LinuxController,
+                        "get_video_player_status",
+                        return_value="CLOSED",
+                    ),
+                    patch.object(LinuxController, "skip_forward_video") as forward_mock,
+                    patch.object(LinuxController, "skip_backward_video") as backward_mock,
+                ):
+                    response = self.client.post(endpoint)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()["detail"], expected_detail)
+                forward_mock.assert_not_called()
+                backward_mock.assert_not_called()
+
+    def test_skip_command_failure_is_not_reported_as_stopped_player(self):
+        with (
+            patch.object(
+                LinuxController,
+                "get_video_player_status",
+                return_value="PLAYING",
+            ),
+            patch.object(
+                LinuxController,
+                "skip_forward_video",
+                side_effect=subprocess.CalledProcessError(
+                    1,
+                    ["playerctl"],
+                ),
+            ),
+        ):
+            response = self.client.post("/video/skip-forward")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"],
+            "Failed to skip forward: Command '['playerctl']' returned non-zero exit status 1.",
+        )
 
     def test_skip_endpoints_reject_non_integer_seconds(self):
         for endpoint in ("/video/skip-forward", "/video/skip-backward"):
@@ -256,6 +319,29 @@ class MainEndpointTests(unittest.TestCase):
                 call(["playerctl", "-p", "vlc", "play-pause"], check=True),
                 call(["playerctl", "-p", "vlc", "play-pause"], check=True),
             ],
+        )
+
+    def test_video_player_status_returns_closed_when_playerctl_fails(self):
+        os_controller = LinuxController()
+        playerctl_result = subprocess.CompletedProcess(
+            args=["playerctl"],
+            returncode=1,
+            stdout="",
+            stderr="No players found",
+        )
+
+        with patch(
+            "OS.LinuxController.subprocess.run",
+            return_value=playerctl_result,
+        ) as run_mock:
+            status = os_controller.get_video_player_status(VLCPlayer)
+
+        self.assertEqual(status, "CLOSED")
+        run_mock.assert_called_once_with(
+            ["playerctl", "-p", "vlc", "status"],
+            capture_output=True,
+            text=True,
+            check=False,
         )
 
 

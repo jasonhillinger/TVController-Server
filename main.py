@@ -1,4 +1,5 @@
 import os
+import subprocess
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
@@ -206,9 +207,15 @@ def skip_forward(seconds: int = Body(10, embed=True, strict=True)):
     os_controller = create_os_controller()
     video_player = get_video_player_type()
 
+    if os_controller.get_video_player_status(video_player) not in ["PLAYING", "PAUSED"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot skip forward: Video player is not running.",
+        )
+
     try:
         os_controller.skip_forward_video(video_player, seconds)
-    except Exception as e:
+    except subprocess.CalledProcessError as e:
         raise HTTPException(
             status_code=400,
             detail=f"Failed to skip forward: {str(e)}",
@@ -221,9 +228,15 @@ def skip_backward(seconds: int = Body(10, embed=True, strict=True)):
     os_controller = create_os_controller()
     video_player = get_video_player_type()
 
+    if os_controller.get_video_player_status(video_player) not in ["PLAYING", "PAUSED"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot skip backward: Video player is not running.",
+        )
+
     try:
         os_controller.skip_backward_video(video_player, seconds)
-    except Exception as e:
+    except subprocess.CalledProcessError as e:
         raise HTTPException(
             status_code=400,
             detail=f"Failed to skip backward: {str(e)}",

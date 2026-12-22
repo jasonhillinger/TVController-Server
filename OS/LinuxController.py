@@ -64,6 +64,16 @@ class LinuxController(OSControllerInterface):
         decrement = 5
         subprocess.run(["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"-{decrement}%"], check=True)
 
+    def get_muted_status(self) -> bool:
+        output = subprocess.check_output(
+            ["pactl", "get-sink-mute", "@DEFAULT_SINK@"], text=True
+        )
+        muted_status = re.search(r"Mute:\s+(\w+)", output)
+        if not muted_status:
+            raise ValueError("Could not parse mute status from output: " + output)
+        
+        return muted_status.group(1).lower().strip() == "yes"
+
     def mute_volume(self) -> None:
         subprocess.run(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"], check=True)
 
@@ -94,7 +104,7 @@ class LinuxController(OSControllerInterface):
             ["playerctl", "-p", video_player.get_process_name(), "status"],
             capture_output=True,
             text=True,
-            check=True,
+            check=False,
         )
         if result.returncode != 0:
             return "CLOSED"  # If the command fails, we assume the player is stopped
