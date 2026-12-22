@@ -20,3 +20,7 @@ def shutdown():
     os_controller.shutdown(1)
 
     return {"message": "Shutdown scheduled for 1 minute."}
+
+@router.get("/health")
+def health_check():
+    return {"status": "healthy"}
