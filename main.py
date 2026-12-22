@@ -142,6 +142,13 @@ def mute_volume():
 
     return {"message": f"Muted volume."}
 
+@app.get("/audio/muted-status")
+def mute_status():
+    os_controller = create_os_controller()
+    muted = os_controller.get_muted_status()
+
+    return {"muted": muted}
+
 @app.get("/audio/current-volume")
 def get_current_volume():
     os_controller = create_os_controller()

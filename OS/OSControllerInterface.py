@@ -48,3 +48,6 @@ class OSControllerInterface(ABC):
 
     @abstractmethod
     def skip_backward_video(self, video_player: type[VideoPlayerInterface], seconds: int) -> None: ...
+
+    @abstractmethod
+    def get_muted_status(self) -> bool: ...
