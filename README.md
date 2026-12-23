@@ -32,11 +32,14 @@ directories and the media player to use:
 DIRECTORY_MOVIES=/path/to/Movies
 DIRECTORY_TVSHOWS=/path/to/TVshows
 VIDEO_PLAYER=vlc
+HOST=0.0.0.0
+PORT=8000
 ```
 
 Keep `.env` local; it is excluded from Git. Both directory settings are required
 when the application starts. `VIDEO_PLAYER` selects the backend; currently,
-`vlc` is supported.
+`vlc` is supported. `HOST` and `PORT` configure the API listener and default
+to `0.0.0.0` and `8000`.
 
 The library is expected to use a structure similar to:
 
@@ -58,7 +61,7 @@ TV episode filenames need to contain the season and episode pattern, such as
 Start the API from the project directory:
 
 ```bash
-uvicorn main:app --reload
+python main.py
 ```
 
 Endpoints are grouped into routers in `routers/` by feature; `main.py` registers
